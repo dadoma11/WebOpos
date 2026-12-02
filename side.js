@@ -44,7 +44,7 @@ function open(q){ensure();curQ=q;panel.className='on';document.body.classList.ad
  }).catch(function(){if(curQ!==q)return;panel.querySelector('.vtb').innerHTML='<p class="sub">No se pudo cargar el temario (¿sin conexión?).</p>'})}
 window.VT={open:open,close:close,
  /* botón para pintar en las tarjetas de feedback */
- btn:function(q,label){VTQ.push(q);return '<button type="button" class="vt" data-vt="'+(VTQ.length-1)+'">'+(label||'📖 Consulta el temario')+'</button>'},
+ btn:function(q,label,peek){VTQ.push(q);return '<button type="button" class="vt" data-vt="'+(VTQ.length-1)+'"'+(peek?' data-peek="1"':'')+'>'+(label||'📖 Consulta el temario')+'</button>'},
  sync:function(q){if(curQ&&curQ!==q)close()}};
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.vt[data-vt]');if(!b)return;e.preventDefault();var q=VTQ[+b.dataset.vt];if(q)open(q)});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.vt[data-vt]');if(!b)return;e.preventDefault();var q=VTQ[+b.dataset.vt];if(q){if(b.dataset.peek&&window.VT.onPeek)window.VT.onPeek(q);open(q)}});
 })();

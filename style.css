@@ -699,3 +699,4 @@ button.vt{border-color:var(--ac);color:var(--acd);font-weight:600;margin:.2rem 0
 @media(min-width:901px){body.vt-on{padding-right:min(46vw,580px)}body.vt-on .top{right:min(46vw,580px)}}
 @media(max-width:900px){#vtp{top:auto;left:0;width:auto;height:58vh;border-left:0;border-top:2px solid var(--ac);border-radius:14px 14px 0 0}body.vt-on{padding-bottom:58vh}}
 body.vt-on #bbl{display:none}
+.vtpre{margin:.5rem 0}.peeknote{margin:.3rem 0 0}.peekfb{margin:.3rem 0;color:var(--acd);font-size:.92rem}
