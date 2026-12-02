@@ -1,0 +1,15 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Visor PDF</title>
+<link rel="stylesheet" href="visor.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6d3df5"><link rel="icon" href="icon.svg">
+<script src="auth.js"></script><script>try{if(localStorage.getItem('theme'))document.documentElement.dataset.theme=localStorage.getItem('theme')}catch(e){}</script></head><body>
+<header id="tb">
+ <button id="bk" title="Volver">←</button><button id="sb" title="Índice y páginas (S)">☰</button>
+ <span id="ttl">Cargando…</span>
+ <span class="grp pg"><button id="pv" title="Página anterior">‹</button><input id="pn" type="number" min="1" value="1" aria-label="Página"><span id="pt">/ –</span><button id="nx" title="Página siguiente">›</button></span>
+ <span class="grp zm"><button id="zo" title="Alejar (−)">−</button><button id="zf" title="Ajustar (0)">100 %</button><button id="zi" title="Acercar (+)">+</button></span>
+ <button id="fi" title="Buscar (Ctrl+F)">🔍</button><button id="bm" title="Marcador en esta página">🔖</button><button id="th" title="Tema de la página: claro / oscuro / sepia">🌓</button><a id="dl" title="Descargar" download>⬇</a>
+</header>
+<div id="sr" hidden><input id="q" type="search" placeholder="Buscar en el PDF…" autocomplete="off"><span id="qc"></span><button id="qp">↑</button><button id="qn">↓</button><button id="qx">✕</button></div>
+<aside id="sd" hidden><div class="tabs"><button data-t="ol" class="on">Índice</button><button data-t="th">Páginas</button><button data-t="mk">Marcas <small id="mkc"></small></button></div><div id="ol"></div><div id="thl" hidden></div><div id="mk" hidden></div></aside>
+<main id="vw"><div id="pages"></div><p id="msg">Cargando PDF…</p></main>
+<div id="pgind" hidden></div>
+<script type="module" src="visor.js"></script></body></html>

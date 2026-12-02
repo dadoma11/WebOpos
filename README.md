@@ -13,3 +13,6 @@ Web estática con los resúmenes del temario (43 temas), buscador, PDFs y práct
 
 ## Dificultad de las preguntas
 Cada pregunta de `data/preguntas.json` lleva `df` (1 fácil, 2 media, 3 difícil), estimada por `tools/difficulty.py` a partir del texto (longitud, parecido entre opciones, datos exactos, negaciones, código). Hay que volver a ejecutarlo al añadir preguntas. `diff.js` reparte y entrelaza los niveles (modo Realista: 30/45/25 %).
+
+## Visor de PDF propio
+`visor.html` (+ `visor.js`, `visor.css`, `vendor/pdfjs/`) sustituye al visor del navegador: zoom y pellizco, índice, miniaturas, búsqueda con resaltado, temas claro/oscuro/sepia, recuerda la última página, y permite subrayar con colores, añadir notas y marcadores (se guardan como `notes_pdf_*` y se sincronizan). Todos los enlaces `pdf/...` apuntan a `visor.html?f=pdf/...`. El botón «Continuar donde lo dejaste» del inicio usa la clave `ex_last` (la guarda `auth.js` en cada página).

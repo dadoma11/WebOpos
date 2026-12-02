@@ -19,6 +19,7 @@ function mergeMap(b,l,r){b=b||{};l=l||{};r=r||{};var o={},ks={};[b,l,r].forEach(
 function mergeKey(k,b,l,r){
  if(l===null||l===undefined)return r;if(r===null||r===undefined)return l;
  if(/^@:notes_/.test(k)){var no={},na={};Object.keys(l).concat(Object.keys(r)).forEach(function(i){na[i]=1});Object.keys(na).forEach(function(i){var x=l[i],y=r[i];no[i]=!x?y:!y?x:((x.u||0)>=(y.u||0)?x:y)});return no}
+ if(/ex_last$/.test(k))return (l.ts||0)>=(r.ts||0)?l:r;
  if(/ex_srs$/.test(k)){var o={},all={};Object.keys(l).concat(Object.keys(r)).forEach(function(i){all[i]=1});Object.keys(all).forEach(function(i){var x=l[i],y=r[i];o[i]=!x?y:!y?x:(x[2]>=y[2]?x:y)});return o}
  if(/ex_hist$/.test(k)){var m={};(l||[]).concat(r||[]).forEach(function(h){m[h.t]=h});return Object.keys(m).map(Number).sort(function(a,b){return a-b}).map(function(t){return m[t]}).slice(-50)}
  if(/^pq_/.test(k))return (l.n||0)>=(r.n||0)?l:r;
