@@ -5,11 +5,11 @@
  <button id="bk" title="Volver">←</button><button id="sb" title="Índice y páginas (S)">☰</button>
  <span id="ttl">Cargando…</span>
  <span class="grp pg"><button id="pv" title="Página anterior">‹</button><input id="pn" type="number" min="1" value="1" aria-label="Página"><span id="pt">/ –</span><button id="nx" title="Página siguiente">›</button></span>
- <span class="grp zm"><button id="zo" title="Alejar (−)">−</button><button id="zf" title="Ajustar (0)">100 %</button><button id="zi" title="Acercar (+)">+</button></span>
- <button id="fi" title="Buscar (Ctrl+F)">🔍</button><button id="bm" title="Marcador en esta página">🔖</button><button id="th" title="Tema de la página: claro / oscuro / sepia">🌓</button><a id="dl" title="Descargar" download>⬇</a>
-</header>
+ <span class="grp zm"><button id="zo" title="Alejar (−)">−</button><button id="zf" title="Restablecer zoom (0)">100 %</button><button id="zi" title="Acercar (+)">+</button><button id="fm" title="Ajustar al ancho / a la página entera (F)">↔</button></span>
+ <button id="fi" title="Buscar (Ctrl+F)">🔍</button><button id="tts" title="Leer en voz alta desde esta página (R)">🔊</button><a id="tm" title="Abrir este tema en el temario web" hidden>📖</a><button id="bm" title="Marcador en esta página">🔖</button><button id="th" title="Tema de la página: claro / oscuro / sepia">🌓</button><button id="fs" title="Pantalla completa">⛶</button><button id="hp" title="Atajos de teclado (?)">⌨</button><a id="dl" title="Descargar" download>⬇</a>
+</header><div id="prog"><i></i></div>
 <div id="sr" hidden><input id="q" type="search" placeholder="Buscar en el PDF…" autocomplete="off"><span id="qc"></span><button id="qp">↑</button><button id="qn">↓</button><button id="qx">✕</button></div>
 <aside id="sd" hidden><div class="tabs"><button data-t="ol" class="on">Índice</button><button data-t="th">Páginas</button><button data-t="mk">Marcas <small id="mkc"></small></button></div><div id="ol"></div><div id="thl" hidden></div><div id="mk" hidden></div></aside>
 <main id="vw"><div id="pages"></div><p id="msg">Cargando PDF…</p></main>
-<div id="pgind" hidden></div>
+<div id="pgind" hidden></div><div id="help" hidden><div><h3>Atajos de teclado</h3><table><tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Buscar</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Página anterior / siguiente</td></tr><tr><td><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></td><td>Zoom / restablecer</td></tr><tr><td><kbd>F</kbd></td><td>Ajustar al ancho o a la página</td></tr><tr><td><kbd>S</kbd></td><td>Índice, páginas y marcas</td></tr><tr><td><kbd>G</kbd></td><td>Ir a una página</td></tr><tr><td><kbd>B</kbd></td><td>Marcador en la página</td></tr><tr><td><kbd>R</kbd></td><td>Leer en voz alta</td></tr><tr><td><kbd>T</kbd></td><td>Cambiar tema de página</td></tr><tr><td><kbd>Esc</kbd></td><td>Cerrar paneles</td></tr></table><p class="sub" style="color:var(--mu);font-size:.85rem">Selecciona texto para subrayarlo, copiarlo o añadir una nota.</p></div></div>
 <script type="module" src="visor.js"></script></body></html>
