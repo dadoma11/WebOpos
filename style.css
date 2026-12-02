@@ -686,3 +686,16 @@ i.df2{color:#ca8a04;border-color:rgba(202,138,4,.5);background:rgba(202,138,4,.1
 i.df3{color:#dc2626;border-color:rgba(220,38,38,.5);background:rgba(220,38,38,.12)}
 
 .fig{margin:1rem auto;text-align:center}.fig svg{display:block;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:.4rem}.fig figcaption{font-size:.88rem;color:var(--mu);margin-top:.4rem}
+
+/* panel lateral del temario */
+#vtp{position:fixed;top:0;right:0;bottom:0;width:min(46vw,580px);z-index:60;background:var(--bg);border-left:1px solid var(--bd);box-shadow:-8px 0 24px rgba(0,0,0,.28);display:none;flex-direction:column}
+#vtp.on{display:flex}
+#vtp .vth{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .8rem;background:var(--card);border-bottom:1px solid var(--bd)}
+#vtp .vts{display:flex;align-items:center;gap:.6rem;font-size:.85rem}#vtp .vtx{padding:.15rem .55rem}
+#vtp .vtb{overflow:auto;padding:.6rem .9rem 2rem;flex:1}#vtp .vtt{font-weight:800;font-size:1.02rem}#vtp .vtp{color:var(--acd);font-size:.85rem;margin:.1rem 0 .6rem}
+#vtp .doc h2{font-size:1rem;margin:1rem 0 .4rem}#vtp .doc h3{font-size:.95rem}
+.vt-hit{background:color-mix(in srgb,var(--ac) 20%,transparent);outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+button.vt{border-color:var(--ac);color:var(--acd);font-weight:600;margin:.2rem 0}
+@media(min-width:901px){body.vt-on{padding-right:min(46vw,580px)}body.vt-on .top{right:min(46vw,580px)}}
+@media(max-width:900px){#vtp{top:auto;left:0;width:auto;height:58vh;border-left:0;border-top:2px solid var(--ac);border-radius:14px 14px 0 0}body.vt-on{padding-bottom:58vh}}
+body.vt-on #bbl{display:none}
