@@ -82,7 +82,7 @@ function startTimer(q){clearInterval(tmr);var el=document.getElementById('tm');i
 function play(){
  clearInterval(tmr);
  var idx=nextIdx(),s=stats();if(idx>=room.n||room.ended)return results();
- var q=Qm[room.qids[idx]],me=room.players.filter(function(p){return p.me})[0],key=String(q.id),mine=me.answers&&me.answers[key],answered=mine!==undefined,v=verdict(q,room),ord=order(q);
+ var q=Qm[room.qids[idx]];if(window.VT)VT.sync(q);var me=room.players.filter(function(p){return p.me})[0],key=String(q.id),mine=me.answers&&me.answers[key],answered=mine!==undefined,v=verdict(q,room),ord=order(q);
  var h=head(s,idx)+'<section class="pcard"><div class="qmeta">'+(q.x?'<i class="E">EXAMEN</i> ':'')+(q.i?'<i class="I">IMPORTANTE</i>':'')+'</div><p class="qq">'+esc(q.q)+'</p><div class="opts">';
  ord.forEach(function(oi,pos){var cls='opt',picked=answered?mine===oi:sel===oi;if(v){if(oi===q.c)cls+=' good';else if(v.vals.indexOf(oi)>=0)cls+=' bad'}else if(picked)cls+=' sel';
   var tags='';if(v)room.players.forEach(function(p){if((p.answers||{})[key]===oi)tags+='<span class="pl'+(p.me?' me':'')+'">'+esc(p.name)+'</span> '});
@@ -92,7 +92,7 @@ function play(){
  else if(!v){var wait=room.players.filter(function(p){return !(p.answers||{})[key]&&!p.me&&true}).map(function(p){return p.name});
   h+='<p class="wait">✅ Has marcado. ⏳ Esperando a los demás…</p>'}
  else{var msg=v.k==='ok'?'<span class="ok">✔ Acierto: coincidís y es la correcta.</span>':v.k==='err'?'<span class="ko">✘ Error: coincidís, pero la respuesta es incorrecta.</span>':v.k==='dis'?'<span class="ko">≠ No coincidís: no cuenta como acierto.</span>':'<span>○ En blanco.</span>';
-  h+='<div class="fb">'+msg+'<br>Correcta: <b>'+L[ord.indexOf(q.c)]+'</b>. '+esc(q.e||'')+(q.p?' <small><i>('+esc(q.p)+')</i></small>':'')+'</div><div class="row"><button id="nx" class="go">'+(idx+1>=room.n?'Ver resultados':'Siguiente →')+'</button></div>'}
+  h+='<div class="fb">'+msg+'<br>Correcta: <b>'+L[ord.indexOf(q.c)]+'</b>. '+esc(q.e||'')+(q.p?' <small><i>('+esc(q.p)+')</i></small>':'')+'<br>'+(window.VT?VT.btn(q):'')+'</div><div class="row"><button id="nx" class="go">'+(idx+1>=room.n?'Ver resultados':'Siguiente →')+'</button></div>'}
  app.innerHTML=h+'</section>';
  app.querySelectorAll('.pick').forEach(function(b){b.onclick=function(){sel=+b.dataset.o;lastSig='';render(true)}});
  if(!answered)startTimer(q);
@@ -106,7 +106,7 @@ function results(){
  h+='<section class="pcard"><h2>Repaso</h2>';
  room.qids.forEach(function(id,i){var q=Qm[id],v=verdict(q,room);h+='<div class="rv '+(v?(v.k==='ok'?'g':v.k==='err'?'b':'n'):'n')+'"><b>'+(i+1)+'.</b> '+esc(q.q)+'<br><small>Correcta: <b>'+esc(q.o[q.c])+'</b></small>';
   room.players.forEach(function(p){var a=(p.answers||{})[id];h+='<br><small>'+esc(p.name)+': '+(a===undefined?'—':a===-1?'no lo sé':esc(q.o[a]))+'</small>'});
-  h+=(q.e?'<br><small class="sub">'+esc(q.e)+'</small>':'')+'</div>'});
+  h+=(q.e?'<br><small class="sub">'+esc(q.e)+'</small>':'')+'<br>'+(window.VT?VT.btn(q):'')+'</div>'});
  app.innerHTML=h+'<div class="row"><a class="chip" href="sala.html">👥 Nueva sala</a></div></section>'}
 function render(force){
  if(!room)return;var sig=JSON.stringify([room.started,room.joined,room.ended?1:0,room.players.map(function(p){return[p.name,p.answered,Object.keys(p.answers||{}).length]}),nextIdx(),sel]);
