@@ -16,3 +16,6 @@ Cada pregunta de `data/preguntas.json` lleva `df` (1 fácil, 2 media, 3 difícil
 
 ## Visor de PDF propio
 `visor.html` (+ `visor.js`, `visor.css`, `vendor/pdfjs/`) sustituye al visor del navegador: zoom y pellizco, índice, miniaturas, búsqueda con resaltado, temas claro/oscuro/sepia, recuerda la última página, y permite subrayar con colores, añadir notas y marcadores (se guardan como `notes_pdf_*` y se sincronizan). Todos los enlaces `pdf/...` apuntan a `visor.html?f=pdf/...`. El botón «Continuar donde lo dejaste» del inicio usa la clave `ex_last` (la guarda `auth.js` en cada página).
+
+## Lectura en voz alta (Gemini TTS)
+El botón 🔊 del visor usa el endpoint `/api/tts` del Worker, que llama a Gemini con el secreto `GEMINI_API_KEY` (Cloudflare → Workers → webopos-api → Settings → Variables and Secrets). Variables opcionales: `TTS_MODEL`, `TTS_USER_HOUR` (por defecto 40 peticiones/h por usuario), `TTS_DAY` (400/día en total). El audio se guarda en el dispositivo (Cache Storage); sin clave o sin cuota, el visor usa la voz del navegador.

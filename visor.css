@@ -53,3 +53,5 @@ body[data-pt=sepia] .pgw{background:#f1e6cc}body[data-pt=sepia] .pgw canvas{filt
 
 a.tnav{display:block;max-width:min(560px,92%);margin:14px auto;padding:.8rem 1rem;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none;text-align:center}
 a.tnav:hover{border-color:var(--ac)}a.tnav b{display:block;color:var(--acd)}a.tnav small{display:block;color:var(--mu);margin-top:.15rem}a.tn-next{margin-bottom:70px}
+#ttsbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:.4rem;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:.35rem .6rem;box-shadow:0 6px 22px rgba(0,0,0,.4);max-width:94vw;flex-wrap:wrap;justify-content:center}#ttsbar[hidden]{display:none}
+#ttsbar button,#ttsbar select{border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:999px;padding:.25rem .6rem;font:inherit;cursor:pointer}#tts-st{font-size:.82rem;color:var(--mu);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
