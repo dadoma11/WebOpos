@@ -117,7 +117,7 @@ async function geminiTTS(env, text, voice) {
     try {
       const r = await fetch(base + '/v1beta/interactions', { method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ model, input: [{ type: 'user_input', content: [{ type: 'text', text }] }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice }] } }) });
-      if (r.status === 429) return { error: 'Cuota de Gemini agotada. Se usará la voz del navegador.', status: 429 };
+      if (r.status === 429) { last = { error: 'Cuota gratuita de Gemini agotada por hoy. Se usará la voz del navegador.', status: 429 }; continue; }
       if (r.ok) {
         const j = await r.json(), parts = [];
         for (const st of j.steps || []) if (st.type === 'model_output') for (const c of st.content || []) if (c.type === 'audio' && c.data) parts.push(c);
@@ -129,7 +129,7 @@ async function geminiTTS(env, text, voice) {
     try {
       const r = await fetch(base + '/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }) });
-      if (r.status === 429) return { error: 'Cuota de Gemini agotada. Se usará la voz del navegador.', status: 429 };
+      if (r.status === 429) { last = { error: 'Cuota gratuita de Gemini agotada por hoy. Se usará la voz del navegador.', status: 429 }; continue; }
       if (r.ok) {
         const j = await r.json(), part = ((((j.candidates || [])[0] || {}).content || {}).parts || []).find((x) => x.inlineData && x.inlineData.data);
         if (part) { const raw = b64bytes(part.inlineData.data); const isWav = raw[0] === 0x52 && raw[1] === 0x49; return { wav: isWav ? raw : pcmToWav(raw, 24000) }; }
@@ -171,18 +171,21 @@ export default {
       if (!a) return json({ error: 'Sesión no válida o caducada' }, 401, H);
       if (p === '/api/logout' && m === 'POST') { await env.DB.prepare('DELETE FROM sessions WHERE id=?').bind(a.sid).run(); return json({ ok: 1 }, 200, H); }
       // ---- Lectura en voz alta con Gemini TTS (la clave GEMINI_API_KEY vive solo aquí, como secreto) ----
-      if (p === '/api/tts' && m === 'GET') return json({ on: !!env.GEMINI_API_KEY, voices: TTS_VOICES }, 200, H);
+      if (p === '/api/tts' && m === 'GET') { const cap = Number(env.TTS_DAY) || 20, used = (await env.DB.prepare('SELECT COUNT(*) n FROM attempts WHERE k=? AND t>?').bind('tts:all', Date.now() - 86400000).first()).n; return json({ on: !!env.GEMINI_API_KEY, voices: TTS_VOICES, left: Math.max(0, cap - used) }, 200, H); }
       if (p === '/api/tts' && m === 'POST') {
         if (!env.GEMINI_API_KEY) return json({ error: 'tts_off' }, 501, H);
         const b = await req.json(), text = String(b.text || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
         if (text.length < 2) return json({ error: 'Texto vacío' }, 400, H);
         const voice = TTS_VOICES.includes(b.voice) ? b.voice : 'Kore';
-        if (await tooMany(env, 'tts:' + a.uid, Number(env.TTS_USER_HOUR) || 40, 3600000)) return json({ error: 'Has llegado al límite de lectura por hora. Se usará la voz del navegador.' }, 429, H);
-        if (await tooMany(env, 'tts:all', Number(env.TTS_DAY) || 400, 86400000)) return json({ error: 'Cuota diaria de voz agotada. Se usará la voz del navegador.' }, 429, H);
-        await note(env, 'tts:' + a.uid); await note(env, 'tts:all');
+        if (await tooMany(env, 'tts:' + a.uid, Number(env.TTS_USER_HOUR) || 8, 3600000)) return json({ error: 'Has llegado al límite de lectura por hora. Se usará la voz del navegador.' }, 429, H);
+        const cap = Number(env.TTS_DAY) || 20;
+        if (await tooMany(env, 'tts:all', cap, 86400000)) return json({ error: 'Cuota diaria de voz IA agotada. Se usará la voz del navegador.' }, 429, H);
+        if (await tooMany(env, 'tts:min', 2, 60000)) return json({ error: 'Demasiadas peticiones seguidas a la voz IA. Se usará la voz del navegador.' }, 429, H);
         const r = await geminiTTS(env, text, voice);
         if (r.error) return json({ error: r.error }, r.status || 502, H);
-        return new Response(r.wav, { status: 200, headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'private, max-age=86400', ...H } });
+        await note(env, 'tts:' + a.uid); await note(env, 'tts:all'); await note(env, 'tts:min');
+        const used = (await env.DB.prepare('SELECT COUNT(*) n FROM attempts WHERE k=? AND t>?').bind('tts:all', Date.now() - 86400000).first()).n;
+        return new Response(r.wav, { status: 200, headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'private, max-age=86400', 'X-TTS-Left': String(Math.max(0, cap - used)), 'Access-Control-Expose-Headers': 'X-TTS-Left', ...H } });
       }
       if (p === '/api/me' && m === 'GET') return json({ user: a.name }, 200, H);
       if (p === '/api/profile' && m === 'GET') return json(await myProfile(env, a), 200, H);
