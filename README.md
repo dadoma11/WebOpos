@@ -19,3 +19,9 @@ Cada pregunta de `data/preguntas.json` lleva `df` (1 fácil, 2 media, 3 difícil
 
 ## Lectura en voz alta (Gemini TTS)
 El botón 🔊 del visor usa el endpoint `/api/tts` del Worker, que llama a Gemini con el secreto `GEMINI_API_KEY` (Cloudflare → Workers → webopos-api → Settings → Variables and Secrets). La capa gratuita es muy pequeña (3 peticiones/min y 10/día en Gemini 3.1 Flash TTS), así que la voz IA es opcional en la barra (por defecto, voz del navegador), lee en trozos de ~3000 caracteres y el Worker limita a 2 peticiones/min, `TTS_USER_HOUR` (8/h por usuario) y `TTS_DAY` (20/día en total). Variable opcional: `TTS_MODEL`. El audio se guarda en el dispositivo (Cache Storage); sin clave o sin cuota, el visor usa la voz del navegador.
+
+## Seguridad de la cuenta
+- **Recuperar contraseña**: con un código de recuperación (10 códigos de un solo uso, se generan al registrarse o en *Cuenta*).
+- **Verificación en dos pasos** (*Cuenta*): app TOTP del móvil y/o llaves de acceso WebAuthn (Windows Hello, huella/PIN del móvil, llave USB).
+- Sin bloqueo de 10 min por contraseña errónea (solo un tope alto anti-abuso por IP). El ticket de 2FA se invalida tras 5 códigos erróneos.
+- Tablas D1: `mfa_totp`, `mfa_keys`, `recovery_codes`, `mfa_challenges` (ver `worker/schema.sql`).

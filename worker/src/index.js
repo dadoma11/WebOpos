@@ -1,4 +1,5 @@
 // API de WebOpos: cuentas, sesiones (con IP) y sincronización de progreso. Cloudflare Worker + D1.
+import { loginChallenge, loginMfa, recover, security, rcNew, hasCodes } from './mfa.js';
 const DAY = 86400000, SESSION_DAYS = 30, MAX_DATA = 900000;
 const enc = new TextEncoder();
 const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -157,18 +158,24 @@ export default {
         catch (e) { return json({ error: 'Ese usuario ya existe' }, 409, H); }
         await note(env, 'reg:' + ip);
         const u = await env.DB.prepare('SELECT id FROM users WHERE name=?').bind(name).first();
-        return json({ token: await newSession(env, req, u.id, b.dev), user: name }, 200, H);
+        return json({ token: await newSession(env, req, u.id, b.dev), user: name, recovery: await rcNew(env, u.id) }, 200, H);
       }
       if (p === '/api/login' && m === 'POST') {
         const b = await req.json(), name = String(b.user || '').trim(), pw = String(b.password || ''), k = 'login:' + ip + ':' + name.toLowerCase();
-        if (await tooMany(env, k, 8, 600000)) return json({ error: 'Demasiados intentos. Espera 10 minutos.' }, 429, H);
+        // Sin bloqueo por contraseña errónea (se puede reintentar al instante). Solo un tope muy alto contra ataques automatizados.
+        if (await tooMany(env, k, 200, 600000)) return json({ error: 'Demasiados intentos seguidos desde tu red. Espera unos minutos.' }, 429, H);
         const u = await env.DB.prepare('SELECT id,name,salt,hash FROM users WHERE name=?').bind(name).first();
         const calc = await pbkdf2(pw, u ? unhex(u.salt) : new Uint8Array(16));
         if (!u || !same(calc, u.hash)) { await note(env, k); return json({ error: 'Usuario o contraseña incorrectos' }, 401, H); }
+        const ch = await loginChallenge(env, req, u.id); if (ch) return json(ch, 200, H);
         return json({ token: await newSession(env, req, u.id, b.dev), user: u.name }, 200, H);
       }
+      const X = { env, req, H, p, m, ip, json, tooMany, note, pbkdf2, hex, unhex, same, newSession };
+      if (p === '/api/login/mfa' && m === 'POST') return loginMfa(X);
+      if (p === '/api/recover' && m === 'POST') return recover(X);
       const a = await auth(env, req);
       if (!a) return json({ error: 'Sesión no válida o caducada' }, 401, H);
+      if (p.startsWith('/api/security')) { const r = await security({ ...X, a }); if (r) return r; }
       if (p === '/api/logout' && m === 'POST') { await env.DB.prepare('DELETE FROM sessions WHERE id=?').bind(a.sid).run(); return json({ ok: 1 }, 200, H); }
       // ---- Lectura en voz alta con Gemini TTS (la clave GEMINI_API_KEY vive solo aquí, como secreto) ----
       if (p === '/api/tts' && m === 'GET') { const cap = Number(env.TTS_DAY) || 20, used = (await env.DB.prepare('SELECT COUNT(*) n FROM attempts WHERE k=? AND t>?').bind('tts:all', Date.now() - 86400000).first()).n; return json({ on: !!env.GEMINI_API_KEY, voices: TTS_VOICES, left: Math.max(0, cap - used) }, 200, H); }
@@ -202,7 +209,7 @@ export default {
         let b = {}; try { b = await req.json(); } catch (e) {}
         const label = String(b.label || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 90);
         await env.DB.prepare('INSERT INTO profiles(user_id,last,label) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET last=excluded.last,label=excluded.label').bind(a.uid, Date.now(), label).run();
-        return json({ badge: await badge(env, a.uid) }, 200, H);
+        return json({ badge: await badge(env, a.uid), rec: (await hasCodes(env, a.uid)) ? 0 : 1 }, 200, H);
       }
       if (p === '/api/social' && m === 'GET') {
         const now = Date.now();

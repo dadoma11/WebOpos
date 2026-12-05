@@ -46,3 +46,7 @@
   .login-intro { display: none; }
   .lgbg { width: 100%; mask-image: linear-gradient(#000,transparent 90%); }
 }
+
+.lnk{background:none;border:0;color:var(--ac);cursor:pointer;font:inherit;font-size:.88rem;padding:.35rem 0;text-decoration:underline}.lnks{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:.4rem}
+.lgb.alt{background:transparent;color:var(--fg);border:1px solid var(--bd);margin-top:.5rem}.lgb.alt:hover{border-color:var(--ac);box-shadow:none}
+.chk{display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-size:.92rem}#fm .sub,#fc .sub{margin:.3rem 0 .8rem;color:var(--mu)}

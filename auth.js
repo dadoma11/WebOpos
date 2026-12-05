@@ -22,16 +22,18 @@ function wipeLab(){try{Object.keys(sessionStorage).forEach(function(k){if(/^lab_
 var AUTH=window.AUTH={
  user:function(){var s=session();return s&&s.user},
  remote:REMOTE,cfg:CFG,offline:startOffline,canSocial:function(){var x=session();return !!(x&&x.remote&&!x.offline&&x.token)},accessToken:accessToken,api:function(p,o){return accessToken().then(function(t){return api(p,o,t)})},
- register:function(u,pw,inv){if(REMOTE)return api('/api/register',{method:'POST',body:JSON.stringify({user:u,password:pw,invite:inv||'',dev:devId()})}).then(startRemote);
+ register:function(u,pw,inv){if(REMOTE)return api('/api/register',{method:'POST',body:JSON.stringify({user:u,password:pw,invite:inv||'',dev:devId()})}).then(function(j){var x=startRemote(j);x.rec=j.recovery||null;return x});
   u=(u||'').trim();if(!/^[\w.\-áéíóúñÁÉÍÓÚÑ ]{3,24}$/.test(u))return Promise.reject(new Error('Usuario de 3 a 24 caracteres (letras, números, . _ -)'));
   if((pw||'').length<6)return Promise.reject(new Error('La contraseña necesita al menos 6 caracteres'));
   var k=u.toLowerCase(),us=users();if(us[k])return Promise.reject(new Error('Ese usuario ya existe en este dispositivo'));
   var salt=crypto.getRandomValues(new Uint8Array(16));return derive(pw,salt,ITER).then(function(h){us[k]={name:u,salt:b2h(salt),hash:h,it:ITER,created:Date.now()};LS.s('tai_users',JSON.stringify(us));return startSession(k)})},
- login:function(u,pw){if(REMOTE)return api('/api/login',{method:'POST',body:JSON.stringify({user:u,password:pw,dev:devId()})}).then(startRemote);
+ login:function(u,pw){if(REMOTE)return api('/api/login',{method:'POST',body:JSON.stringify({user:u,password:pw,dev:devId()})}).then(function(j){if(j.mfa){var e=new Error('Verificación en dos pasos');e.mfa=j;throw e}return startRemote(j)});
   var k=(u||'').trim().toLowerCase(),us=users(),r=us[k];var fail=new Error('Usuario o contraseña incorrectos');
   var att=JSON.parse(LS.g('tai_att')||'{"n":0,"t":0}');if(att.n>=5&&Date.now()-att.t<60000)return Promise.reject(new Error('Demasiados intentos. Espera un minuto.'));
   if(!r){att.n++;att.t=Date.now();LS.s('tai_att',JSON.stringify(att));return Promise.reject(fail)}
   return derive(pw,h2b(r.salt),r.it).then(function(h){if(h!==r.hash){att.n++;att.t=Date.now();LS.s('tai_att',JSON.stringify(att));throw fail}LS.d('tai_att');return startSession(k)})},
+ loginMfa:function(ticket,type,code,cred){return api('/api/login/mfa',{method:'POST',body:JSON.stringify({ticket:ticket,type:type,code:code||'',credential:cred||null,dev:devId()})}).then(startRemote)},
+ recover:function(u,code,pw){return api('/api/recover',{method:'POST',body:JSON.stringify({user:u,code:code,password:pw})})},
  logout:function(){wipeLab();var s=session();if(s&&s.remote&&!s.offline)try{fetch(CFG.apiUrl.replace(/\/$/,'')+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+s.token},keepalive:true})}catch(e){}LS.d('tai_sess');location.href=ROOT+'login.html'},
  key:function(n){return (AUTH.user()||'anon')+':'+n}
 };
@@ -78,12 +80,14 @@ document.addEventListener('DOMContentLoaded',function(){var nav=document.querySe
  }
  updateNavigation();
  window.addEventListener('hashchange',updateNavigation);
+ if(REMOTE&&!s.offline&&!EMB){var ca=document.createElement('a');ca.href=ROOT+'cuenta.html';ca.textContent='Cuenta';ca.setAttribute('data-i','cog');if(/cuenta\.html$/.test(location.pathname)){ca.className='cur';ca.setAttribute('aria-current','page')}nav.appendChild(ca)}
  var b=document.createElement('button');b.className='lgo';b.title='Cerrar sesión (borra el laboratorio)';b.innerHTML='Salir<span class="un"> · </span><span class="un"></span>';b.lastChild.textContent=(REMOTE?s.name:users()[s.user].name);b.onclick=function(){AUTH.logout()};nav.appendChild(b)
  if(REMOTE&&!s.offline&&!EMB){var lastBeat=0;
   function plabel(){if(window.__plabel)return String(window.__plabel);var p=location.pathname;
    if(/\/t\/[^\/]+\.html$/.test(p)){var h=document.querySelector('main h1,.doc h1,h1'),tt=document.title.replace(/\s*·\s*Oposiciones TAI\s*$/,''),ht=h?h.textContent.trim():'';return 'Repasando '+tt+(ht?': '+ht:'')}
    if(/examinate/.test(p))return 'En Examínate';if(/laboratorio/.test(p))return 'En el Lab SQL';if(/practicas/.test(p))return 'En Prácticas';if(/sala\.html/.test(p))return 'En un test conjunto';return ''}
-  function beat(){if(document.hidden)return;lastBeat=Date.now();api('/api/presence',{method:'POST',body:JSON.stringify({label:plabel()})},s.token).then(function(r){setBadge(r.badge|0)}).catch(function(e){})}
+  function recNag(){try{if(sessionStorage.getItem('rec_nag'))return;sessionStorage.setItem('rec_nag','1')}catch(e){}var d=document.createElement('div');d.className='recnag';d.innerHTML='🔐 <b>Protege tu cuenta:</b> genera tus códigos de recuperación (sin ellos no podrás recuperar la contraseña). <a href="'+ROOT+'cuenta.html">Ir a Cuenta</a> <button aria-label="Cerrar">✕</button>';d.querySelector('button').onclick=function(){d.remove()};document.body.appendChild(d)}
+  function beat(){if(document.hidden)return;lastBeat=Date.now();api('/api/presence',{method:'POST',body:JSON.stringify({label:plabel()})},s.token).then(function(r){setBadge(r.badge|0);if(r.rec&&!/cuenta\.html$/.test(location.pathname))recNag()}).catch(function(e){})}
   AUTH.beat=function(){if(Date.now()-lastBeat>15000)beat()};beat();setInterval(beat,60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-lastBeat>20000)beat()})}
 });

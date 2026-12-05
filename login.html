@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso · Oposiciones TAI</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6d3df5"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><script>try{if(localStorage.getItem('theme'))document.documentElement.dataset.theme=localStorage.getItem('theme')}catch(e){}</script><script src="auth.js"></script>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso · Oposiciones TAI</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6d3df5"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><script>try{if(localStorage.getItem('theme'))document.documentElement.dataset.theme=localStorage.getItem('theme')}catch(e){}</script><script src="auth.js"></script><script src="seguridad.js"></script>
 <link rel="stylesheet" href="login.css"></head><body class="login-page">
 <button class="lgth" id="thm" title="Tema claro/oscuro">🌓</button>
 <main class="lg">
@@ -11,8 +11,37 @@
 <div class="fld"><input id="p" type="password" placeholder=" " autocomplete="current-password" required minlength="6"><label for="p">Contraseña</label><button type="button" class="eye" id="eye" aria-label="Mostrar contraseña">👁</button></div>
 <div class="fld xtra" id="invw"><input id="inv" placeholder=" " autocomplete="off" spellcheck="false"><label for="inv">Código de invitación</label></div>
 <button class="lgb" id="go" type="submit"><span class="sp"></span><span id="gt">Entrar</span></button>
+<button type="button" class="lnk" id="forgot">¿Has olvidado tu contraseña?</button>
 <p id="msg" class="ko" role="alert"></p>
 <p class="lgn" id="note">Tu progreso se guarda en este dispositivo. <b>Nada de SQL se guarda.</b></p>
+</form>
+<form class="lgc" id="fm" style="display:none" autocomplete="off">
+<div class="lgl"><img src="img/logo.png" alt=""><div><b>Verificación en dos pasos</b><small id="mfwho"></small></div></div>
+<p class="sub" id="mfsub"></p>
+<div class="fld" id="mfcw"><input id="mfcode" placeholder=" " autocomplete="one-time-code" spellcheck="false" autocapitalize="characters"><label for="mfcode" id="mfl">Código de 6 dígitos</label></div>
+<button class="lgb" id="mfgo" type="submit"><span class="sp"></span><span>Verificar</span></button>
+<button type="button" class="lgb alt" id="mfkey" style="display:none">🔑 Usar Windows Hello, llave o móvil</button>
+<div class="lnks"><button type="button" class="lnk" id="mfapp" style="display:none">Usar el código de mi app</button><button type="button" class="lnk" id="mfrec">Usar un código de recuperación</button><button type="button" class="lnk" id="mfback">← Volver</button></div>
+<p id="mfmsg" class="ko" role="alert"></p>
+</form>
+<form class="lgc" id="fr" style="display:none" autocomplete="off">
+<div class="lgl"><img src="img/logo.png" alt=""><div><b>Recuperar contraseña</b><small>Con uno de tus códigos de recuperación</small></div></div>
+<div class="fld"><input id="ru" placeholder=" " autocomplete="username" required autocapitalize="none" spellcheck="false"><label for="ru">Usuario</label></div>
+<div class="fld"><input id="rc" placeholder=" " autocomplete="off" required spellcheck="false" autocapitalize="characters"><label for="rc">Código de recuperación (XXXXX-XXXXX)</label></div>
+<div class="fld"><input id="rp" type="password" placeholder=" " autocomplete="new-password" required minlength="6"><label for="rp">Contraseña nueva</label></div>
+<div class="fld"><input id="rp2" type="password" placeholder=" " autocomplete="new-password" required minlength="6"><label for="rp2">Repite la contraseña nueva</label></div>
+<button class="lgb" id="rgo" type="submit"><span class="sp"></span><span>Cambiar contraseña</span></button>
+<div class="lnks"><button type="button" class="lnk" id="rback">← Volver a entrar</button></div>
+<p id="rmsg" class="ko" role="alert"></p>
+<p class="lgn">Cada código se puede usar <b>una sola vez</b>. Si no tienes códigos, pide al administrador que te restablezca la cuenta.</p>
+</form>
+<form class="lgc" id="fc" style="display:none">
+<div class="lgl"><img src="img/logo.png" alt=""><div><b>Guarda tus códigos de recuperación</b><small>Se muestran solo ahora</small></div></div>
+<p class="sub">Si olvidas tu contraseña o pierdes tu móvil, cada código te permite recuperar el acceso <b>una vez</b>. Guárdalos fuera de esta web (gestor de contraseñas, papel…).</p>
+<div id="rcl"></div>
+<div class="row" style="display:flex;gap:.5rem;margin:.4rem 0"><button type="button" class="lgb alt" id="rccp">📋 Copiar</button><button type="button" class="lgb alt" id="rcdl">⬇ Descargar .txt</button></div>
+<label class="chk"><input type="checkbox" id="rcok"> Los he guardado en un lugar seguro</label>
+<button class="lgb" id="rcgo" type="submit" disabled><span>Continuar</span></button>
 </form></main>
 <script>
 var $=function(i){return document.getElementById(i)},reg=false;
@@ -28,6 +57,26 @@ else if(!Object.keys(JSON.parse(localStorage.getItem('tai_users')||'{}')).length
 $('eye').onclick=function(){var s=$('p').type==='password';$('p').type=s?'text':'password';this.style.opacity=s?1:.7};
 $('thm').onclick=function(){var d=document.documentElement,c=d.dataset.theme||'dark',n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
 function bad(t){var m=$('msg');m.className='ko';m.textContent=t;void m.offsetWidth;m.classList.add('shake');$('go').disabled=false}
+function go(){var nx=new URLSearchParams(location.search).get('next');if(!nx||/^(https?:)?\/\//.test(nx)||nx.indexOf('..')>=0)nx='index.html';location.replace(nx)}
+function show(id){['f','fm','fr','fc'].forEach(function(x){$(x).style.display=x===id?'':'none'})}
+function done(){$('msg').className='ok';$('msg').textContent='¡Bienvenido!';go()}
+var MF=null,MT='totp';
+function mfMsg(t,ok){var m=$('mfmsg');m.className=ok?'ok':'ko';m.textContent=t;if(!ok){void m.offsetWidth;m.classList.add('shake')}$('mfgo').disabled=false}
+function mfMode(t){MT=t;var a=t==='totp';$('mfcode').value='';$('mfl').textContent=t==='recovery'?'Código de recuperación (XXXXX-XXXXX)':'Código de 6 dígitos';$('mfcode').inputMode=t==='totp'?'numeric':'text';$('mfcode').maxLength=t==='totp'?7:13;
+ $('mfcw').style.display=t==='key'?'none':'';$('mfgo').style.display=t==='key'?'none':'';
+ $('mfsub').textContent=t==='totp'?'Abre tu app de autenticación en el móvil e introduce el código de 6 dígitos.':t==='recovery'?'Introduce uno de tus códigos de recuperación (se gasta al usarlo).':'Confirma con Windows Hello, tu huella/PIN, el móvil o tu llave de seguridad.';
+ $('mfapp').style.display=(MF.totp&&t!=='totp')?'':'none';$('mfrec').style.display=(MF.recovery&&t!=='recovery')?'':'none';$('mfkey').style.display=(MF.keys&&SEC.supported()&&t!=='key')?'':'none';
+ if(t!=='key')setTimeout(function(){$('mfcode').focus()},50)}
+function mfStart(j){MF=j;$('mfwho').textContent=$('u').value;show('fm');$('mfmsg').textContent='';mfMode(j.totp?'totp':(j.keys&&SEC.supported()?'key':'recovery'));if(MT==='key')useKey()}
+function useKey(){mfMode('key');mfMsg('Esperando a tu dispositivo…',true);SEC.get(MF.webauthn).then(function(c){return AUTH.loginMfa(MF.ticket,'webauthn','',c)}).then(done).catch(function(e){mfMsg(e&&e.status?e.message:SEC.err(e))})}
+$('mfkey').onclick=useKey;$('mfapp').onclick=function(){mfMode('totp')};$('mfrec').onclick=function(){mfMode('recovery')};$('mfback').onclick=function(){MF=null;show('f');$('go').disabled=false;$('p').value=''};
+$('fm').onsubmit=function(e){e.preventDefault();var v=$('mfcode').value.trim();if(!v)return;$('mfgo').disabled=true;AUTH.loginMfa(MF.ticket,MT,v).then(done).catch(function(x){mfMsg(x.message)})};
+$('forgot').onclick=function(){$('ru').value=$('u').value;show('fr');$('rmsg').textContent=''};
+$('rback').onclick=function(){show('f')};
+$('fr').onsubmit=function(e){e.preventDefault();var m=$('rmsg');if($('rp').value!==$('rp2').value){m.className='ko';m.textContent='Las contraseñas no coinciden';return}$('rgo').disabled=true;
+ AUTH.recover($('ru').value,$('rc').value,$('rp').value).then(function(r){$('u').value=$('ru').value;$('p').value='';show('f');var g=$('msg');g.className='ok';g.textContent='Contraseña cambiada. Ya puedes entrar con la nueva'+(r&&r.left===0?' (ya no te quedan códigos: genera nuevos desde Cuenta).':'.');$('rgo').disabled=false;$('rc').value='';$('rp').value='';$('rp2').value=''}).catch(function(x){m.className='ko';m.textContent=x.message;$('rgo').disabled=false})};
+function showCodes(codes){return new Promise(function(res){show('fc');$('rcl').innerHTML=SEC.codesHtml(codes);$('rccp').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(codes.join('\n')).then(function(){$('rccp').textContent='✔ Copiado'})};$('rcdl').onclick=function(){SEC.download(codes,AUTH.user())};
+ $('rcok').onchange=function(){$('rcgo').disabled=!this.checked};$('fc').onsubmit=function(e){e.preventDefault();res()}})}
 $('f').onsubmit=function(e){e.preventDefault();$('msg').textContent='';$('go').disabled=true;
- (reg?AUTH.register($('u').value,$('p').value,$('inv').value):AUTH.login($('u').value,$('p').value)).then(function(){$('msg').className='ok';$('msg').textContent='¡Bienvenido!';var nx=new URLSearchParams(location.search).get('next');if(!nx||/^(https?:)?\/\//.test(nx)||nx.indexOf('..')>=0)nx='index.html';location.replace(nx)}).catch(function(x){bad(x.message);if(/invitaci/i.test(x.message)&&!reg)mode(true);if(/conectar/i.test(x.message))offerOffline()})};
+ (reg?AUTH.register($('u').value,$('p').value,$('inv').value):AUTH.login($('u').value,$('p').value)).then(function(s){if(reg&&s&&s.rec&&s.rec.length)return showCodes(s.rec).then(done);done()}).catch(function(x){if(x.mfa){$('go').disabled=false;mfStart(x.mfa);return}bad(x.message);if(/invitaci/i.test(x.message)&&!reg)mode(true);if(/conectar/i.test(x.message))offerOffline()})};
 </script></body></html>
